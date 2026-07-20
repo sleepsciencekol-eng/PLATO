@@ -6,6 +6,14 @@ A single-page HTML form for capturing patient-reported outcomes (daytime symptom
 nighttime symptoms, and overall sleep quality) and saving each submission as a row
 in a Google Sheet.
 
+## Interface
+
+Built for in-clinic and patient-mobile use: large tappable answer chips instead of
+small radio dots, a sticky progress tracker across the four sections, an accessible
+error summary with jump-links to any unanswered question, and an upfront note on
+how responses are used. No build step — it's still plain HTML/CSS/JS, so the setup
+below is unchanged.
+
 ## How it works
 
 ```
