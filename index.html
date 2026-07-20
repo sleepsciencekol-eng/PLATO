@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLATO-11 — Data Entry</title>
+<style>
+  :root{
+    --paper:#F6F4EF;
+    --panel:#FFFFFF;
+    --ink:#1E2A32;
+    --ink-soft:#5B6670;
+    --line:#E3DFD3;
+    --teal:#2F6F76;
+    --teal-deep:#1F4E54;
+    --amber:#C68A3B;
+    --amber-soft:#F1DFC3;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    line-height:1.5;
+    padding-bottom:80px;
+  }
+  header.masthead{
+    background:var(--teal-deep);
+    color:#fff;
+    padding:28px 20px 24px;
+  }
+  .masthead-inner{
+    max-width:720px;
+    margin:0 auto;
+  }
+  .eyebrow{
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--amber-soft);
+    font-weight:600;
+    margin-bottom:8px;
+  }
+  h1{
+    font-family:Georgia,"Iowan Old Style","Times New Roman",serif;
+    font-size:26px;
+    font-weight:700;
+    margin:0 0 6px;
+    line-height:1.25;
+  }
+  .masthead p{
+    margin:0;
+    font-size:14px;
+    color:#D8E4E4;
+    max-width:60ch;
+  }
+  h2.submission{
+    font-family:Georgia,"Iowan Old Style","Times New Roman",serif;
+    font-size:16px;
+    font-weight:700;
+    color:var(--amber-soft);
+    margin:14px 0 8px;
+  }
+  main{
+    max-width:720px;
+    margin:24px auto 0;
+    padding:0 20px;
+  }
+  .intro{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px 18px;
+    font-size:14px;
+    color:var(--ink-soft);
+    margin-bottom:22px;
+  }
+  .intro strong{color:var(--ink);}
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    margin-bottom:20px;
+    overflow:hidden;
+  }
+  .card-head{
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+    padding:16px 18px;
+    background:#FAF9F5;
+    border-bottom:1px solid var(--line);
+  }
+  .badge{
+    flex:0 0 auto;
+    width:34px;height:34px;
+    border-radius:50%;
+    border:2px solid var(--teal);
+    color:var(--teal-deep);
+    font-family:Georgia,serif;
+    font-weight:700;
+    font-size:16px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .card-head h2{
+    font-size:15px;
+    font-weight:600;
+    margin:4px 0 2px;
+    line-height:1.35;
+  }
+  .card-head p{
+    margin:0;
+    font-size:12.5px;
+    color:var(--ink-soft);
+  }
+  .card-body{padding:14px 18px 6px;}
+
+  /* Meta fields */
+  .meta-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    padding:16px 18px 18px;
+  }
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field.full{grid-column:1 / -1;}
+  label.field-label{
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--ink-soft);
+  }
+  input[type=text],input[type=date]{
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:9px 10px;
+    font-size:14px;
+    font-family:inherit;
+    color:var(--ink);
+    background:#fff;
+  }
+  input:focus{outline:2px solid var(--teal); outline-offset:1px;}
+
+  /* Likert rows */
+  .likert-scale-labels{
+    display:grid;
+    grid-template-columns:1fr repeat(5,64px);
+    padding:2px 18px 8px;
+    font-size:10.5px;
+    color:var(--ink-soft);
+    text-align:center;
+  }
+  .likert-scale-labels span:first-child{text-align:left;}
+  .likert-scale-labels .opt-sub{display:block;font-weight:400;font-size:9.5px;color:#94A0A8;}
+  .likert-row{
+    display:grid;
+    grid-template-columns:1fr repeat(5,64px);
+    align-items:center;
+    padding:10px 18px;
+    border-top:1px solid var(--line);
+    font-size:13.5px;
+  }
+  .likert-row:first-of-type{border-top:none;}
+  .likert-row .qnum{color:var(--teal-deep); font-weight:700; margin-right:6px;}
+  .likert-row label.opt{
+    display:flex;justify-content:center;align-items:center;cursor:pointer;
+  }
+  .likert-row input[type=radio]{
+    appearance:none;
+    width:18px;height:18px;
+    border:2px solid #C7CDD1;
+    border-radius:50%;
+    cursor:pointer;
+    display:grid;place-content:center;
+    transition:border-color .15s;
+  }
+  .likert-row input[type=radio]::before{
+    content:"";
+    width:9px;height:9px;
+    border-radius:50%;
+    transform:scale(0);
+    transition:transform .12s ease;
+    background:var(--teal);
+  }
+  .likert-row input[type=radio]:checked{border-color:var(--teal);}
+  .likert-row input[type=radio]:checked::before{transform:scale(1);}
+  .likert-row input[type=radio]:focus-visible{outline:2px solid var(--amber); outline-offset:2px;}
+
+  /* Section C — signature slider */
+  .quality-wrap{padding:20px 18px 22px;}
+  .quality-prompt{font-size:14px;margin-bottom:18px;color:var(--ink);}
+  .slider-shell{position:relative;padding:10px 4px 0;}
+  input[type=range]{
+    width:100%;
+    -webkit-appearance:none;
+    appearance:none;
+    height:8px;
+    border-radius:5px;
+    background:linear-gradient(90deg,#DCE7E3,var(--amber-soft));
+    outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:26px;height:26px;
+    border-radius:50%;
+    background:var(--amber);
+    border:3px solid #fff;
+    box-shadow:0 0 0 1px var(--amber);
+    cursor:pointer;
+    margin-top:-1px;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:26px;height:26px;
+    border-radius:50%;
+    background:var(--amber);
+    border:3px solid #fff;
+    box-shadow:0 0 0 1px var(--amber);
+    cursor:pointer;
+  }
+  .scale-ticks{
+    display:flex;justify-content:space-between;
+    font-size:11px;color:#9AA4AB;
+    margin-top:6px;
+    padding:0 2px;
+  }
+  .scale-endlabels{
+    display:flex;justify-content:space-between;
+    font-size:12.5px;font-weight:700;
+    margin-top:2px;
+    color:var(--ink-soft);
+  }
+  .quality-readout{
+    margin-top:16px;
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+  }
+  .quality-readout .num{
+    font-family:Georgia,serif;
+    font-size:38px;
+    font-weight:700;
+    color:var(--teal-deep);
+  }
+  .quality-readout .word{
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+
+  /* Submit */
+  .submit-bar{
+    max-width:720px;
+    margin:6px auto 0;
+    padding:0 20px;
+  }
+  button#submitBtn{
+    width:100%;
+    background:var(--teal);
+    color:#fff;
+    border:none;
+    border-radius:8px;
+    padding:14px 18px;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+    transition:background .15s;
+  }
+  button#submitBtn:hover{background:var(--teal-deep);}
+  button#submitBtn:disabled{background:#A7B4B8; cursor:not-allowed;}
+  .status-msg{
+    text-align:center;
+    font-size:13px;
+    margin-top:10px;
+    min-height:18px;
+  }
+  .status-msg.error{color:#B3441E;}
+  .status-msg.ok{color:var(--teal-deep);}
+
+  .config-warning{
+    background:#FBF0DE;
+    border:1px solid #E7C88A;
+    color:#7A5416;
+    border-radius:8px;
+    padding:12px 14px;
+    font-size:13px;
+    margin-bottom:20px;
+  }
+  .config-warning code{
+    background:#F3E2BB;
+    padding:1px 5px;
+    border-radius:4px;
+    font-size:12px;
+  }
+
+  /* Success screen */
+  .success-screen{
+    max-width:720px;
+    margin:60px auto;
+    padding:0 20px;
+    text-align:center;
+  }
+  .success-badge{
+    width:56px;height:56px;
+    border-radius:50%;
+    background:var(--teal);
+    color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:26px;
+    margin:0 auto 18px;
+  }
+  .success-screen h2{font-family:Georgia,serif; font-size:22px; margin-bottom:8px;}
+  .success-screen p{color:var(--ink-soft); font-size:14px; margin-bottom:22px;}
+  .success-screen button{
+    background:var(--teal-deep);
+    color:#fff;border:none;border-radius:8px;
+    padding:12px 22px;font-size:14px;font-weight:600;cursor:pointer;
+  }
+  .hidden{display:none !important;}
+
+  @media (max-width:520px){
+    .meta-grid{grid-template-columns:1fr;}
+    .likert-row,.likert-scale-labels{
+      grid-template-columns:1fr repeat(5,40px);
+      font-size:12px;
+    }
+    .likert-row input[type=radio]{width:16px;height:16px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <h1>Patient Reported Longitudinal Assessment Tool for OSA</h1>
+    <h2 class="submission">Patient's Voice at the Centre of OSA Care</h2>
+    <p>Beyond traditional measures such as the Apnoea-Hypopnoea Index (AHI), this initiative focuses on how patients feel, function, and experience treatment over time. The platform enables longitudinal assessment of symptoms, quality of life, treatment adherence, functional outcomes, and patient satisfaction, supporting truly patient-centred sleep medicine.</p>
+  </div>
+</header>
+
+<main>
+
+  <form id="platoForm">
+
+    <!-- Patient / visit metadata -->
+    <section class="card">
+      <div class="card-head">
+        <div class="badge" style="border-color:var(--ink-soft); color:var(--ink-soft);">i</div>
+        <div>
+          <h2>Assessment Details</h2>
+          <p>Identification and visit information</p>
+        </div>
+      </div>
+      <div class="meta-grid">
+        <div class="field">
+          <label class="field-label" for="patientName">Patient Name *</label>
+          <input type="text" id="patientName" required placeholder="e.g. Ravi Mehta">
+        </div>
+        <div class="field">
+          <label class="field-label" for="assessDate">Date of Assessment *</label>
+          <input type="date" id="assessDate" required>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section A -->
+    <section class="card">
+      <div class="card-head">
+        <div class="badge">A</div>
+        <div>
+          <h2>In the past 7 days, about how often did you experience the following during the day?</h2>
+        </div>
+      </div>
+      <div class="likert-scale-labels">
+        <span></span>
+        <span>NEVER<span class="opt-sub">0 Days</span></span>
+        <span>RARELY<span class="opt-sub">1–2 Days</span></span>
+        <span>SOMETIMES<span class="opt-sub">3–4 Days</span></span>
+        <span>OFTEN<span class="opt-sub">5–6 Days</span></span>
+        <span>ALWAYS<span class="opt-sub">Every Day</span></span>
+      </div>
+      <div class="card-body" style="padding:0;" id="sectionA"></div>
+    </section>
+
+    <!-- Section B -->
+    <section class="card">
+      <div class="card-head">
+        <div class="badge">B</div>
+        <div>
+          <h2>In the past 7 nights, about how often did you experience the following?</h2>
+        </div>
+      </div>
+      <div class="likert-scale-labels">
+        <span></span>
+        <span>NEVER<span class="opt-sub">0 Nights</span></span>
+        <span>RARELY<span class="opt-sub">1–2 Nights</span></span>
+        <span>SOMETIMES<span class="opt-sub">3–4 Nights</span></span>
+        <span>OFTEN<span class="opt-sub">5–6 Nights</span></span>
+        <span>ALWAYS<span class="opt-sub">Every Night</span></span>
+      </div>
+      <div class="card-body" style="padding:0;" id="sectionB"></div>
+    </section>
+
+    <!-- Section C -->
+    <section class="card">
+      <div class="card-head">
+        <div class="badge">C</div>
+        <div>
+          <h2>Overall sleep experience, past 7 nights</h2>
+          <p>Thinking about the past 7 nights, how would you rate sleep quality?</p>
+        </div>
+      </div>
+      <div class="quality-wrap">
+        <div class="slider-shell">
+          <input type="range" id="sleepQuality" min="0" max="10" step="1" value="5">
+          <div class="scale-ticks">
+            <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span>
+            <span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+          </div>
+          <div class="scale-endlabels">
+            <span>POOR</span><span>EXCELLENT</span>
+          </div>
+        </div>
+        <div class="quality-readout">
+          <span class="num" id="qualityNum">5</span>
+          <span class="word" id="qualityWord">Moderate sleep quality</span>
+        </div>
+      </div>
+    </section>
+
+  </form>
+
+  <div class="submit-bar">
+    <button id="submitBtn" type="button">Submit</button>
+    <div class="status-msg" id="statusMsg"></div>
+  </div>
+
+</main>
+
+<div class="success-screen hidden" id="successScreen">
+  <div class="success-badge">✓</div>
+  <h2>Record Submitted</h2>
+  <p>The patient's PLATO-11 responses have been sent to the study Google Sheet.</p>
+  <button id="newEntryBtn">Start New Entry</button>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  const dayItems = [
+    "I felt tired",
+    "I felt sleepy",
+    "I felt exhausted",
+    "I felt irritable",
+    "I had morning headaches",
+    "I nodded off in the middle of participating in an activity",
+    "I nodded off when I was sitting quietly",
+    "It was difficult for me to concentrate"
+  ];
+  const nightItems = [
+    "I was told that I snored",
+    "I had difficulty staying asleep"
+  ];
+  const optionLabels = ["Never","Rarely","Sometimes","Often","Always"];
+  const sheetKeysA = ["A1 Felt tired","A2 Felt sleepy","A3 Felt exhausted","A4 Felt irritable",
+    "A5 Morning headaches","A6 Nodded off during activity","A7 Nodded off sitting quietly","A8 Difficult to concentrate"];
+  const sheetKeysB = ["B1 Told that I snored","B2 Difficulty staying asleep"];
+
+  function buildLikertSection(container, items, namePrefix){
+    items.forEach(function(text, idx){
+      const row = document.createElement('div');
+      row.className = 'likert-row';
+      let html = '<div><span class="qnum">'+(idx+1)+'.</span>'+text+'</div>';
+      optionLabels.forEach(function(label, i){
+        html += '<label class="opt"><input type="radio" name="'+namePrefix+idx+'" value="'+label+'" required></label>';
+      });
+      row.innerHTML = html;
+      container.appendChild(row);
+    });
+  }
+  buildLikertSection(document.getElementById('sectionA'), dayItems, 'day_');
+  buildLikertSection(document.getElementById('sectionB'), nightItems, 'night_');
+
+  // Slider readout
+  const qualityWords = ["Very poor","Very poor","Poor","Poor","Below average","Moderate sleep quality",
+    "Fairly good","Good","Very good","Excellent","Excellent"];
+  const slider = document.getElementById('sleepQuality');
+  const qualityNum = document.getElementById('qualityNum');
+  const qualityWord = document.getElementById('qualityWord');
+  slider.addEventListener('input', function(){
+    qualityNum.textContent = slider.value;
+    qualityWord.textContent = qualityWords[parseInt(slider.value,10)];
+  });
+
+  // Set default date to today
+  document.getElementById('assessDate').valueAsDate = new Date();
+
+  document.getElementById('submitBtn').addEventListener('click', function(){
+    const statusMsg = document.getElementById('statusMsg');
+    const form = document.getElementById('platoForm');
+
+    if (!form.reportValidity()){
+      statusMsg.textContent = 'Please complete all required fields.';
+      statusMsg.className = 'status-msg error';
+      return;
+    }
+
+    const payload = {
+      "Timestamp": new Date().toISOString(),
+      "Patient Name": document.getElementById('patientName').value,
+      "Date of Assessment": document.getElementById('assessDate').value,
+      "C1 Sleep quality (0-10)": slider.value
+    };
+
+    dayItems.forEach(function(_, idx){
+      const checked = document.querySelector('input[name="day_'+idx+'"]:checked');
+      payload[sheetKeysA[idx]] = checked ? checked.value : "";
+    });
+    nightItems.forEach(function(_, idx){
+      const checked = document.querySelector('input[name="night_'+idx+'"]:checked');
+      payload[sheetKeysB[idx]] = checked ? checked.value : "";
+    });
+
+    if (typeof SCRIPT_URL === 'undefined' || !SCRIPT_URL) {
+      statusMsg.textContent = 'Cannot submit — Google Sheet connection not configured (see config.js).';
+      statusMsg.className = 'status-msg error';
+      return;
+    }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+    statusMsg.textContent = '';
+
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    })
+    .then(function(res){ return res.json(); })
+    .then(function(data){
+      if (data.result === 'success'){
+        document.querySelector('main').classList.add('hidden');
+        document.getElementById('successScreen').classList.remove('hidden');
+      } else {
+        throw new Error(data.message || 'Unknown error');
+      }
+    })
+    .catch(function(err){
+      statusMsg.textContent = 'Submission failed: ' + err.message;
+      statusMsg.className = 'status-msg error';
+    })
+    .finally(function(){
+      btn.disabled = false;
+      btn.textContent = 'Submit';
+    });
+  });
+
+  document.getElementById('newEntryBtn').addEventListener('click', function(){
+    location.reload();
+  });
+})();
+</script>
+
+</body>
+</html>
